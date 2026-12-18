@@ -1,18 +1,48 @@
-"""Deterministic make.fun entry: writes one fixed text to /output/entry.txt.
-No dependencies, network, randomness, or secrets. Local fallback only:
-./output/entry.txt beside this file when /output is absent.
-"""
-from pathlib import Path
+"""Kitchen perfume inspired by Libre's public notes, for one 10 g bottle."""
 
-TEXT = "Libre-inspired kitchen perfume, one 10.00 g bottle (original blend, not the proprietary formula)\nTop: mandarin oil 0.30 g, petitgrain oil 0.15 g, blackcurrant bud absolute 0.05 g, lavender oil 0.20 g\nHeart: lavender oil 0.40 g, orange blossom absolute 0.25 g, jasmine absolute 0.20 g\nBase: vanilla absolute 0.20 g, cedarwood oil 0.15 g, white musk accord 0.05 g, ambergris accord 0.05 g\nPlus: perfumer's alcohol 8.00 g\n1. On a 0.01 g scale, weigh base notes into a glass bottle; swirl.\n2. Add heart notes, then top notes, swirling after each layer.\n3. Add alcohol, cap tightly, shake gently 30 seconds.\n4. Macerate 14 days in a dark cupboard, shaking daily; rest 2 days before wearing.\nPatch test first: dab a little inside your elbow, wait 24 hours, and do not use it if skin reddens or itches."
+import os
+
+LINES = [
+    "Libre-inspired kitchen perfume (one 10 g bottle)",
+    "Top: lavender oil 0.50 g, mandarin oil 0.30 g,",
+    "blackcurrant bud absolute 0.10 g, petitgrain oil 0.20 g.",
+    "Heart: lavender oil 0.40 g, orange blossom absolute 0.25 g,",
+    "jasmine absolute 0.15 g.",
+    "Base: synthetic musk 0.30 g, vanilla absolute 0.20 g,",
+    "cedarwood oil 0.15 g, ambergris-style accord 0.05 g.",
+    "Perfumer's alcohol 7.40 g.",
+    "Method: weigh the base, heart, then top notes into the bottle,",
+    "add the alcohol, cap, and shake for 30 seconds.",
+    "Macerate 14 days in a dark, cool cupboard, shaking daily",
+    "for the first week; chill 2 hours, then coffee-filter if cloudy.",
+    "Patch test: dab one drop on the inner elbow, wait 24 hours,",
+    "and skip wearing it if redness or itching appears.",
+    "An original inspired-by blend, not the proprietary formula.",
+]
+
+GRAMS = [0.50, 0.30, 0.10, 0.20, 0.40, 0.25, 0.15,
+         0.30, 0.20, 0.15, 0.05, 7.40]
 
 
-def main() -> None:
-    out = Path("/output")
-    if not out.is_dir():
-        out = Path(__file__).resolve().parent / "output"
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "entry.txt").write_text(TEXT, encoding="utf-8")
+def build_entry():
+    text = "\n".join(LINES)
+    assert abs(sum(GRAMS) - 10.00) < 1e-9
+    assert 1 <= len(text) <= 800
+    return text
+
+
+def main():
+    text = build_entry()
+    target = "/output/entry.txt"
+    try:
+        os.makedirs("/output", exist_ok=True)
+        with open(target, "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    except OSError:
+        os.makedirs("output", exist_ok=True)
+        with open("output/entry.txt", "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    print(text)
 
 
 if __name__ == "__main__":
